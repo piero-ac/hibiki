@@ -31,7 +31,7 @@ export default function SignUpForm() {
     setError(null);
 
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -40,6 +40,12 @@ export default function SignUpForm() {
       });
       if (error) {
         setError(signUpErrorMessage(error));
+        return;
+      }
+      // With email confirmation off, Supabase signs the Learner in right
+      // away and sends no email, so there's no inbox to check.
+      if (data.session) {
+        router.push("/home");
         return;
       }
       router.push(
