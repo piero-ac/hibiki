@@ -10,7 +10,7 @@ import type { CatalogueEntry } from "@/lib/lesson-catalogue";
 export const UP_NEXT_CARD_CLASS =
   "gap-2.5 p-4.5 ring-0 md:max-w-190 md:gap-4 md:rounded-3xl md:px-8.5 md:py-7.5";
 
-const RANDOM_LESSON_HREF = "/protected/sentences/random";
+const RANDOM_LESSON_HREF = "/lessons/random";
 
 /**
  * The suggested New Lesson with Start, plus Start Random Lesson. With no
@@ -70,7 +70,7 @@ export function UpNextCard({
               shape="pill"
               className="h-13 text-base md:h-12 md:px-6"
             >
-              <Link href={`/protected/sentences/${lesson.id}`}>
+              <Link href={`/lessons/${lesson.id}`}>
                 Start
                 <ArrowRight data-icon="inline-end" className="size-4.5" />
               </Link>

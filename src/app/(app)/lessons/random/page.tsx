@@ -7,10 +7,10 @@ export default async function RandomSentencePage() {
   const { data: sentences } = await supabase.from("sentences").select("id");
 
   if (!sentences?.length) {
-    redirect("/protected/sentences");
+    redirect("/lessons");
   }
 
   const random = sentences[Math.floor(Math.random() * sentences.length)];
 
-  redirect(`/protected/sentences/${random.id}`);
+  redirect(`/lessons/${random.id}`);
 }

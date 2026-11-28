@@ -132,7 +132,8 @@ The integration tests read the local URL and keys from `npx supabase status` and
 src/
 ├── app/
 │   ├── auth/
-│   └── protected/
+│   ├── (app)/
+│   └── (lesson)/
 │
 ├── components/
 │   ├── app/

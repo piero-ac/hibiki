@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
 
   const next = searchParams.get("next");
   const redirectTo =
-    next?.startsWith("/") && !next.startsWith("//") ? next : "/protected";
+    next?.startsWith("/") && !next.startsWith("//") ? next : "/home";
 
   if (token_hash && type) {
     const supabase = await createClient();

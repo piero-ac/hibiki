@@ -140,9 +140,8 @@ Benefits:
 src/
 ├── app/
 │   ├── auth/
-│   └── protected/
-│       ├── (app)/       # Home, Lessons, Progress: navbar + tab bar
-│       └── (lesson)/    # Lesson player at /protected/sentences/[id]
+│   ├── (app)/           # /home, /lessons, /progress: navbar + tab bar
+│   └── (lesson)/        # Lesson player at /lessons/[id]
 │
 ├── components/
 │   ├── app/             # AppNavbar, AppTabBar

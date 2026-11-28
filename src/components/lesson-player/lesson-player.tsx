@@ -5,7 +5,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import {
   checkPronunciation,
   markLessonDone,
-} from "@/app/protected/(lesson)/sentences/[id]/actions";
+} from "@/app/(lesson)/lessons/[id]/actions";
 import { Button } from "@/components/ui/button";
 import { LessonTags } from "@/components/sentences/lesson-tags";
 import {

@@ -41,7 +41,7 @@ export default function LoginForm() {
         return;
       }
 
-      router.push("/protected");
+      router.push("/home");
     } catch (error: unknown) {
       if (process.env.NODE_ENV !== "production") {
         console.error(error);

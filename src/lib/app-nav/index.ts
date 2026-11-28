@@ -4,9 +4,9 @@ export type AppNavItem = { id: AppNavItemId; label: string; href: string };
 
 /** The app's top-level navigation, in display order. */
 export const APP_NAV_ITEMS: readonly AppNavItem[] = [
-  { id: "home", label: "Home", href: "/protected" },
-  { id: "lessons", label: "Lessons", href: "/protected/sentences" },
-  { id: "progress", label: "Progress", href: "/protected/progress" },
+  { id: "home", label: "Home", href: "/home" },
+  { id: "lessons", label: "Lessons", href: "/lessons" },
+  { id: "progress", label: "Progress", href: "/progress" },
 ];
 
 /**
