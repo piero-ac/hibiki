@@ -174,7 +174,7 @@ async function HeaderActions() {
       <>
         <LogoutButton />
         <Button asChild size="sm" shape="pill" className="h-11 px-5 text-body">
-          <Link href="/protected">Open Hibiki</Link>
+          <Link href="/home">Open Hibiki</Link>
         </Button>
       </>
     );

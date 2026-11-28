@@ -2,7 +2,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LESSONS_HREF, LessonExit } from "./lesson-exit";
 
-const RANDOM_LESSON_HREF = "/protected/sentences/random";
+const RANDOM_LESSON_HREF = "/lessons/random";
 
 /** Shown once Mark Done has saved a Shadowing Attempt. */
 export function LessonShadowed({

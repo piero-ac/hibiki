@@ -13,7 +13,7 @@ export function AppNavbar({ email }: AppNavbarProps) {
     <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
-          <Link href="/protected" className="font-heading text-lg">
+          <Link href="/home" className="font-heading text-lg">
             Hibiki
           </Link>
 

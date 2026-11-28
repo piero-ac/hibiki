@@ -111,7 +111,7 @@ export function LessonPicker({
         </div>
 
         <Button asChild variant="secondary" shape="pill" size="lg">
-          <Link href="/protected/sentences/random">
+          <Link href="/lessons/random">
             <Shuffle />
             Surprise me
           </Link>
@@ -359,7 +359,7 @@ function LessonPreview({ entry }: { entry: CatalogueEntry }) {
       {history && <p className="text-sm text-neutral-800">{history}</p>}
 
       <Button asChild shape="pill" size="lg" className="h-13 text-base">
-        <Link href={`/protected/sentences/${lesson.id}`}>
+        <Link href={`/lessons/${lesson.id}`}>
           Start shadowing
           <ArrowRight />
         </Link>

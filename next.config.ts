@@ -10,6 +10,19 @@ const nextConfig: NextConfig = {
     // production. Build from clean source every time.
     turbopackFileSystemCacheForBuild: false,
   },
+  // The signed-in app used to live under /protected. Keep old bookmarks and
+  // already-sent confirmation emails working.
+  async redirects() {
+    return [
+      { source: "/protected", destination: "/home", permanent: true },
+      {
+        source: "/protected/sentences/:path*",
+        destination: "/lessons/:path*",
+        permanent: true,
+      },
+      { source: "/protected/:path*", destination: "/:path*", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

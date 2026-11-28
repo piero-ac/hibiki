@@ -14,8 +14,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { STEP_COUNT } from "@/lib/lesson-player";
 
-export const LESSONS_HREF = "/protected/sentences";
-export const HOME_HREF = "/protected";
+export const LESSONS_HREF = "/lessons";
+export const HOME_HREF = "/home";
 
 type LessonExitProps = Omit<ComponentProps<typeof Button>, "asChild"> & {
   href: string;

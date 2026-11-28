@@ -37,7 +37,7 @@ function LessonDot({ entry, index }: { entry: CatalogueEntry; index: number }) {
 
   return (
     <Link
-      href={`/protected/sentences/${lesson.id}`}
+      href={`/lessons/${lesson.id}`}
       // Hundreds of cells: don't prefetch every Lesson as the grid scrolls in.
       prefetch={false}
       aria-label={label}

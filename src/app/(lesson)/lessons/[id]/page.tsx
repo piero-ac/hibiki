@@ -29,7 +29,7 @@ export default async function ShadowingPage({ params }: PageProps) {
           </CardHeader>
           <CardContent>
             <Button asChild variant="outline" shape="pill">
-              <Link href="/protected/sentences">Back to Lessons</Link>
+              <Link href="/lessons">Back to Lessons</Link>
             </Button>
           </CardContent>
         </Card>

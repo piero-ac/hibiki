@@ -22,7 +22,7 @@ export function ResendConfirmationButton({ email }: { email: string }) {
         type: "signup",
         email,
         options: {
-          emailRedirectTo: `${window.location.origin}/protected`,
+          emailRedirectTo: `${window.location.origin}/home`,
         },
       });
 
