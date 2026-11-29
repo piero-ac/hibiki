@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import {
+  loadLesson,
   loadLessonCatalogue,
   pickRandomLessonId,
   type LessonCatalogueResult,
@@ -101,6 +102,63 @@ describe("pickRandomLessonId", () => {
     const id = await pickRandomLessonId(learner.client);
 
     expect(seededIds).toContain(id);
+  });
+});
+
+describe("loadLesson", () => {
+  it("loads an existing Lesson with both Native Audio links and the Learner's attempt count", async () => {
+    const [seeded] = await getSeededLessons();
+    const learner = await createTestLearner();
+    await recordShadowingAttempt(learner.client, seeded.id);
+    await recordShadowingAttempt(learner.client, seeded.id);
+
+    const result = await loadLesson(learner.client, seeded.id);
+
+    if (result.kind !== "ready") throw new Error("Expected a ready Lesson.");
+    expect(result.lesson).toMatchObject({
+      id: seeded.id,
+      sentence: seeded.japanese_text,
+      jlptLevel: seeded.jlpt_level,
+      category: seeded.category,
+    });
+    expect(result.shadowingAttemptCount).toBe(2);
+    for (const url of [result.naturalAudioUrl, result.slowAudioUrl]) {
+      const response = await fetch(url);
+      expect(response.ok).toBe(true);
+    }
+    expect(result.naturalAudioUrl).not.toBe(result.slowAudioUrl);
+  });
+
+  it("finds no Lesson for an unknown id", async () => {
+    const learner = await createTestLearner();
+
+    const result = await loadLesson(
+      learner.client,
+      "00000000-0000-4000-8000-000000000000",
+    );
+
+    expect(result).toEqual({ kind: "not-found" });
+  });
+
+  it("finds no Lesson for an id that isn't a Lesson id at all", async () => {
+    const learner = await createTestLearner();
+
+    const result = await loadLesson(learner.client, "not-a-lesson-id");
+
+    expect(result).toEqual({ kind: "not-found" });
+  });
+
+  it("makes a Lesson unavailable when its Native Audio isn't in storage", async () => {
+    // Learners can only read Lessons, so the Lesson is inserted with the
+    // service role key and deleted again in afterAll.
+    const [lessonId] = await createTestLessons([
+      { jlptLevel: "N5", category: "Food" },
+    ]);
+    const learner = await createTestLearner();
+
+    const result = await loadLesson(learner.client, lessonId);
+
+    expect(result).toEqual({ kind: "unavailable" });
   });
 });
 

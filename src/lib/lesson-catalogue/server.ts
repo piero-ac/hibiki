@@ -7,7 +7,7 @@ import {
   type CatalogueEntry,
   type CatalogueLesson,
 } from "@/lib/lesson-catalogue";
-import { getShadowingAttemptCounts } from "@/lib/progress";
+import { getLessonProgress, getShadowingAttemptCounts } from "@/lib/progress";
 import type { Database } from "@/types/database.types";
 
 type Client = SupabaseClient<Database>;
@@ -43,6 +43,54 @@ export async function loadLessonCatalogue(
   };
 }
 
+export type LessonResult =
+  | {
+      kind: "ready";
+      lesson: CatalogueLesson;
+      /** Signed link to the Lesson's Natural Native Audio. */
+      naturalAudioUrl: string;
+      /** Signed link to the Lesson's Slow Native Audio. */
+      slowAudioUrl: string;
+      /** Null when the Shadowing Attempt count couldn't be loaded. */
+      shadowingAttemptCount: number | null;
+    }
+  | { kind: "not-found" }
+  /** Its Native Audio can't be served, so the Lesson can't be practised. */
+  | { kind: "unavailable" };
+
+/**
+ * One Lesson, ready to practise, for the Learner `supabase` is signed in as.
+ * If the Shadowing Attempt count fails, the Lesson still loads with an
+ * unknown count.
+ */
+export async function loadLesson(
+  supabase: Client,
+  lessonId: string,
+): Promise<LessonResult> {
+  const { data: row } = await supabase
+    .from("sentences")
+    .select(`${SENTENCE_COLUMNS}, audio_prompt_url, slow_audio_prompt_url`)
+    .eq("id", lessonId)
+    .maybeSingle();
+  if (!row) return { kind: "not-found" };
+
+  const [naturalAudioUrl, slowAudioUrl, lessonProgress] = await Promise.all([
+    createNativeAudioUrl(supabase, row.audio_prompt_url),
+    createNativeAudioUrl(supabase, row.slow_audio_prompt_url),
+    getLessonProgress(supabase, row.id).catch(() => null),
+  ]);
+  if (!naturalAudioUrl || !slowAudioUrl) return { kind: "unavailable" };
+
+  return {
+    kind: "ready",
+    lesson: toCatalogueLesson(row),
+    naturalAudioUrl,
+    slowAudioUrl,
+    shadowingAttemptCount:
+      lessonProgress?.activity.shadowingAttemptCount ?? null,
+  };
+}
+
 /**
  * A random Lesson's id, or null when there are no Lessons or they failed to
  * load.
@@ -67,6 +115,21 @@ async function loadLessons(
     .select(SENTENCE_COLUMNS);
   if (error || !data) return null;
   return data.map(toCatalogueLesson).sort(compareLessons);
+}
+
+const NATIVE_AUDIO_BUCKET = "lesson-audio";
+const NATIVE_AUDIO_LINK_EXPIRES_IN_SECONDS = 60 * 60;
+
+/** A signed link to a Native Audio object, or null if it can't be served. */
+async function createNativeAudioUrl(
+  supabase: Client,
+  objectPath: string,
+): Promise<string | null> {
+  const { data, error } = await supabase.storage
+    .from(NATIVE_AUDIO_BUCKET)
+    .createSignedUrl(objectPath, NATIVE_AUDIO_LINK_EXPIRES_IN_SECONDS);
+  if (error) return null;
+  return data.signedUrl;
 }
 
 /** A `sentences` row, as selected from the database. */
