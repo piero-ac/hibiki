@@ -10,11 +10,10 @@ import { recordShadowingAttempt } from "@/lib/progress";
 import type { Database } from "@/types/database.types";
 import {
   createTestLearner,
-  createTestLessons,
   deleteTestLearners,
-  deleteTestLessons,
   getSeededLessons,
 } from "./test-learners";
+import { createTestLessons, deleteTestLessons } from "./test-lessons";
 
 afterAll(async () => {
   await deleteTestLearners();
@@ -46,7 +45,7 @@ describe("loadLessonCatalogue", () => {
 
     const result = await loadLessonCatalogue(learner.client);
 
-    if (!result.ok) throw new Error("Expected the catalogue to load.");
+    expectCatalogueLoaded(result);
     const testLessonIds = new Set(lessons);
     expect(
       result.entries
@@ -60,7 +59,7 @@ describe("loadLessonCatalogue", () => {
 
     const result = await loadLessonCatalogue(learner.client);
 
-    if (!result.ok) throw new Error("Expected the catalogue to load.");
+    expectCatalogueLoaded(result);
     expect(result.statusesKnown).toBe(true);
     expect(result.entries.length).toBeGreaterThanOrEqual(3);
     for (const entry of result.entries) {
@@ -179,6 +178,12 @@ describe("loadLesson", () => {
 });
 
 function statusOf(result: LessonCatalogueResult, lessonId: string) {
-  if (!result.ok) throw new Error("Expected the catalogue to load.");
+  expectCatalogueLoaded(result);
   return result.entries.find((entry) => entry.lesson.id === lessonId)?.status;
+}
+
+function expectCatalogueLoaded(
+  result: LessonCatalogueResult,
+): asserts result is Extract<LessonCatalogueResult, { ok: true }> {
+  if (!result.ok) throw new Error("Expected the catalogue to load.");
 }
