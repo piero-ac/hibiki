@@ -74,6 +74,10 @@ _Avoid_: Completion, session
 How much a particular Learner has practiced a Lesson, counted only from their Shadowing Attempts on it. The values are **New** (no Shadowing Attempts), **Shadowed** (one or two), and **Shadowed 3×+** (three or more). AI Grading Attempts and Accuracy Scores never affect it.
 _Avoid_: Progress (for a single Lesson), completion status, mastery
 
+**Lesson Catalogue**:
+Every Lesson, each with the Learner's Lesson Status, in one fixed order: by JLPT Level from N5 to N1, then by Category. Home and the Lessons page both show it.
+_Avoid_: Library, lesson list, sentence list
+
 **AI Grading Attempt**:
 A submission of a Recording for automatic grading. It produces a transcript and an Accuracy Score. It is independent of Shadowing Attempts: grading doesn't mark a Lesson done, and marking a Lesson done doesn't require grading. AI Grading Attempts measure scores. AI grading is currently switched off, so Learners can't make new AI Grading Attempts. The code and the `ai_grading_attempts` table remain, unused.
 _Avoid_: Attempt (unqualified), practice attempt
