@@ -10,10 +10,6 @@ import { validateAudioContent } from "@/lib/audio-content-validation";
 import { recordShadowingAttempt } from "@/lib/progress";
 import type { MarkDoneOutcome } from "@/lib/lesson-player";
 
-const openai = new OpenAI({
-  apiKey: serverEnv.openaiApiKey,
-});
-
 export interface PronunciationResult {
   success: boolean;
   receivedText?: string;
@@ -80,6 +76,8 @@ export async function checkPronunciation(
       type: mimeType,
     });
 
+    // Created per call so a missing OPENAI_API_KEY only fails grading.
+    const openai = new OpenAI({ apiKey: serverEnv.openaiApiKey });
     const transcription = await openai.audio.transcriptions.create({
       file: virtualFile,
       model: "whisper-1",
