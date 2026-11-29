@@ -1,16 +1,11 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { pickRandomLessonId } from "@/lib/lesson-catalogue/server";
 
 export default async function RandomSentencePage() {
   const supabase = await createClient();
 
-  const { data: sentences } = await supabase.from("sentences").select("id");
+  const lessonId = await pickRandomLessonId(supabase);
 
-  if (!sentences?.length) {
-    redirect("/lessons");
-  }
-
-  const random = sentences[Math.floor(Math.random() * sentences.length)];
-
-  redirect(`/lessons/${random.id}`);
+  redirect(lessonId ? `/lessons/${lessonId}` : "/lessons");
 }
