@@ -1,4 +1,5 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { createClient } from "@supabase/supabase-js";
+import { afterAll, describe, expect, inject, it } from "vitest";
 import {
   loadLesson,
   loadLessonCatalogue,
@@ -6,6 +7,7 @@ import {
   type LessonCatalogueResult,
 } from "@/lib/lesson-catalogue/server";
 import { recordShadowingAttempt } from "@/lib/progress";
+import type { Database } from "@/types/database.types";
 import {
   createTestLearner,
   createTestLessons,
@@ -146,6 +148,20 @@ describe("loadLesson", () => {
     const result = await loadLesson(learner.client, "not-a-lesson-id");
 
     expect(result).toEqual({ kind: "not-found" });
+  });
+
+  it("makes a Lesson unavailable when the database can't be read", async () => {
+    const [seeded] = await getSeededLessons();
+    // A client with a key the database rejects, so every read fails.
+    const brokenClient = createClient<Database>(
+      inject("supabaseUrl"),
+      "not-a-valid-key",
+      { auth: { autoRefreshToken: false, persistSession: false } },
+    );
+
+    const result = await loadLesson(brokenClient, seeded.id);
+
+    expect(result).toEqual({ kind: "unavailable" });
   });
 
   it("makes a Lesson unavailable when its Native Audio isn't in storage", async () => {

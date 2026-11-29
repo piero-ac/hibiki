@@ -55,7 +55,10 @@ export type LessonResult =
       shadowingAttemptCount: number | null;
     }
   | { kind: "not-found" }
-  /** Its Native Audio can't be served, so the Lesson can't be practised. */
+  /**
+   * The Lesson couldn't be read, or its Native Audio can't be served, so it
+   * can't be practised.
+   */
   | { kind: "unavailable" };
 
 /**
@@ -67,11 +70,15 @@ export async function loadLesson(
   supabase: Client,
   lessonId: string,
 ): Promise<LessonResult> {
-  const { data: row } = await supabase
+  // Lesson ids are uuids, and querying with anything else is a read error.
+  if (!UUID_PATTERN.test(lessonId)) return { kind: "not-found" };
+
+  const { data: row, error } = await supabase
     .from("sentences")
     .select(`${SENTENCE_COLUMNS}, audio_prompt_url, slow_audio_prompt_url`)
     .eq("id", lessonId)
     .maybeSingle();
+  if (error) return { kind: "unavailable" };
   if (!row) return { kind: "not-found" };
 
   const [naturalAudioUrl, slowAudioUrl, lessonProgress] = await Promise.all([
@@ -102,6 +109,9 @@ export async function pickRandomLessonId(
   if (error || !data?.length) return null;
   return data[Math.floor(Math.random() * data.length)].id;
 }
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const SENTENCE_COLUMNS =
   "id, japanese_text, kana_text, english_translation, jlpt_level, category";
