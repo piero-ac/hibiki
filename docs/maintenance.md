@@ -25,7 +25,7 @@ deployable product. Timing is directional and can shift around work on Tomowa.
 ### Testing Foundation
 
 - [x] Add unit tests for pronunciation scoring and Japanese text normalization
-- [ ] Add integration tests for authentication and pronunciation grading
+- [ ] Add integration tests for authentication and Mark Done
 - [ ] Run existing Supabase database tests automatically
 - [ ] Add reusable test fixtures for users, sentences, attempts, and audio uploads
 
@@ -33,8 +33,7 @@ deployable product. Timing is directional and can shift around work on Tomowa.
 
 - [x] Parse uploaded audio server-side to verify its format and duration
 - [x] Reject corrupt audio and recordings exceeding the duration limit
-- [ ] Add per-user and per-IP rate limiting to AI grading requests
-- [ ] Add grading timeouts, usage limits, and OpenAI failure handling
+- [x] Make `OPENAI_API_KEY` optional while AI grading is switched off (it's now read only when a Recording is graded)
 - [ ] Review and rotate production API keys before a public launch
 - [ ] Review authentication redirects, and session handling
 
@@ -56,25 +55,34 @@ deployable product. Timing is directional and can shift around work on Tomowa.
 ### User Experience and Reliability
 
 - [ ] Add cancel and manual-stop recording controls
-- [ ] Improve microphone permission, playback, and grading error messages
+- [ ] Improve microphone permission and playback error messages
 - [ ] Ensure recording streams and timers are cleaned up during navigation
-- [ ] Add accessible announcements for countdown, recording, and grading states
+- [ ] Add accessible announcements for countdown and recording states
 - [ ] Replace plain error text with consistent error states and retry actions
-- [ ] Add end-to-end tests for login, practice, grading, and progress
+- [ ] Add end-to-end tests for login, practice, Mark Done, and progress
 
 ## After Product Readiness
 
+- [ ] Add practice streaks and progress visualizations
+- [ ] Add Lesson search, sorting, favorites, and practice queues (filtering by JLPT Level, Category, and Lesson Status is done)
+- [ ] Add user settings, data export, and account deletion
+- [ ] Add an admin workflow for Lesson management and importing content
+
+### If AI grading comes back
+
+AI grading is switched off (`AI_GRADING_ENABLED` in `src/components/lesson-player/lesson-player.tsx`). These only matter if it's turned back on:
+
+- [ ] Add per-user and per-IP rate limiting to AI grading requests
+- [ ] Add grading timeouts, usage limits, and OpenAI failure handling
+- [ ] Add integration tests for AI grading
 - [ ] Improve pronunciation scoring with kana- or mora-aware feedback
 - [ ] Highlight missing, extra, and mismatched portions of a transcription
-- [ ] Add score trends, practice streaks, and progress visualizations
-- [ ] Add sentence search, filtering, sorting, favorites, and practice queues
-- [ ] Add user settings, data export, and account deletion
-- [ ] Add an admin workflow for sentence management and importing content
+- [ ] Show Scores and score trends on the Progress page
 - [ ] Add full-application Docker support if it improves deployment or onboarding
 
 ## Ongoing Maintenance
 
 - [ ] Audit dependencies and security advisories regularly
 - [ ] Review RLS policies whenever database access patterns change
-- [ ] Analyze production errors, slow queries, and AI usage
+- [ ] Analyze production errors and slow queries
 - [ ] Keep migrations, generated database types, documentation, and tests synchronized

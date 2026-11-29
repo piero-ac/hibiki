@@ -75,13 +75,13 @@ How much a particular Learner has practiced a Lesson, counted only from their Sh
 _Avoid_: Progress (for a single Lesson), completion status, mastery
 
 **AI Grading Attempt**:
-An optional submission of a Recording for automatic grading. It produces a transcript and an Accuracy Score. It is independent of Shadowing Attempts: grading doesn't mark a Lesson done, and marking a Lesson done doesn't require grading. AI Grading Attempts measure scores.
+A submission of a Recording for automatic grading. It produces a transcript and an Accuracy Score. It is independent of Shadowing Attempts: grading doesn't mark a Lesson done, and marking a Lesson done doesn't require grading. AI Grading Attempts measure scores. AI grading is currently switched off, so Learners can't make new AI Grading Attempts. The code and the `ai_grading_attempts` table remain, unused.
 _Avoid_: Attempt (unqualified), practice attempt
 
 **Accuracy Score**:
-A score from 0 to 100 for how closely the transcript of a Recording matches the Lesson's Sentence.
+A score from 0 to 100 for how closely the transcript of a Recording matches the Lesson's Sentence. Accuracy Scores are not shown anywhere while AI grading is switched off.
 _Avoid_: Pronunciation score, similarity score
 
 **Progress**:
-A Learner's practice history in two parts. **Activity** comes from Shadowing Attempts and is always shown. **Scores** come from AI Grading Attempts and are optional.
+A Learner's practice history. **Activity** comes from Shadowing Attempts and is what the Progress page shows. **Scores** would come from AI Grading Attempts. They are hidden while AI grading is switched off.
 _Avoid_: Stats, analytics
