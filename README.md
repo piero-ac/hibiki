@@ -118,7 +118,7 @@ Unit tests run in Node and need nothing else:
 npm test
 ```
 
-Integration tests run against local Supabase (Docker required). They seed their own throwaway test Learners with the local service role key, sign in as them, and delete them afterwards. They also need the seeded Lessons from `supabase/seed.sql`.
+Integration tests run against local Supabase (Docker required). They seed their own throwaway test Learners with the local service role key, sign in as them, and delete them afterwards. Some also insert their own test Lessons with the service role key and delete them afterwards. They also need the seeded Lessons from `supabase/seed.sql`.
 
 ```bash
 npx supabase start             # start local Supabase

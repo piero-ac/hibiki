@@ -75,7 +75,7 @@ How much a particular Learner has practiced a Lesson, counted only from their Sh
 _Avoid_: Progress (for a single Lesson), completion status, mastery
 
 **Lesson Catalogue**:
-Every Lesson, each with the Learner's Lesson Status, in one fixed order: by JLPT Level from N5 to N1, then by Category. Home and the Lessons page both show it.
+Every Lesson, each with the Learner's Lesson Status, in one fixed order: by JLPT Level from N5 to N1, then by Category, then by id. Lessons without a Category come last within their JLPT Level. Home and the Lessons page both show it.
 _Avoid_: Library, lesson list, sentence list
 
 **AI Grading Attempt**:
