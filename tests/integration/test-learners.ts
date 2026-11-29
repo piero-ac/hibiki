@@ -17,7 +17,8 @@ const clientOptions = {
   auth: { autoRefreshToken: false, persistSession: false },
 } as const;
 
-function adminClient(): Client {
+/** A Supabase client with the local service role key, which bypasses RLS. */
+export function adminClient(): Client {
   return createClient<Database>(
     inject("supabaseUrl"),
     inject("supabaseServiceRoleKey"),

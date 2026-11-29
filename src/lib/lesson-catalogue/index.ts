@@ -7,27 +7,6 @@ export type CatalogueLesson = {
   category: string | null;
 };
 
-/** A `sentences` row, as selected from the database. */
-type SentenceRow = {
-  id: string;
-  japanese_text: string;
-  kana_text: string;
-  english_translation: string;
-  jlpt_level: string;
-  category: string | null;
-};
-
-export function toCatalogueLesson(row: SentenceRow): CatalogueLesson {
-  return {
-    id: row.id,
-    sentence: row.japanese_text,
-    kana: row.kana_text,
-    translation: row.english_translation,
-    jlptLevel: row.jlpt_level,
-    category: row.category,
-  };
-}
-
 /**
  * How much the Learner has practised a Lesson, from Shadowing Attempts only
  * (see GLOSSARY). AI Grading Attempts never affect it.
