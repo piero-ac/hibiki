@@ -1,0 +1,110 @@
+import { afterAll, describe, expect, it } from "vitest";
+import {
+  loadLessonCatalogue,
+  pickRandomLessonId,
+  type LessonCatalogueResult,
+} from "@/lib/lesson-catalogue/server";
+import { recordShadowingAttempt } from "@/lib/progress";
+import {
+  createTestLearner,
+  createTestLessons,
+  deleteTestLearners,
+  deleteTestLessons,
+  getSeededLessons,
+} from "./test-learners";
+
+afterAll(async () => {
+  await deleteTestLearners();
+  await deleteTestLessons();
+});
+
+describe("loadLessonCatalogue", () => {
+  it("lists Lessons from N5 to N1, then by Category, then by id", async () => {
+    const lessons = await createTestLessons([
+      { jlptLevel: "N1", category: "Food" },
+      { jlptLevel: "N5", category: "Travel" },
+      { jlptLevel: "N3", category: null },
+      { jlptLevel: "N3", category: "Food" },
+      {
+        id: "ffffffff-0000-4000-8000-000000000002",
+        jlptLevel: "N4",
+        category: "Food",
+      },
+      {
+        id: "ffffffff-0000-4000-8000-000000000001",
+        jlptLevel: "N4",
+        category: "Food",
+      },
+      { jlptLevel: "N5", category: "Food" },
+    ]);
+    const [n1, n5Travel, n3NoCategory, n3Food, n4Second, n4First, n5Food] =
+      lessons;
+    const learner = await createTestLearner();
+
+    const result = await loadLessonCatalogue(learner.client);
+
+    if (!result.ok) throw new Error("Expected the catalogue to load.");
+    const testLessonIds = new Set(lessons);
+    expect(
+      result.entries
+        .map((entry) => entry.lesson.id)
+        .filter((id) => testLessonIds.has(id)),
+    ).toEqual([n5Food, n5Travel, n4First, n4Second, n3Food, n3NoCategory, n1]);
+  });
+
+  it("shows every Lesson as New to a new Learner", async () => {
+    const learner = await createTestLearner();
+
+    const result = await loadLessonCatalogue(learner.client);
+
+    if (!result.ok) throw new Error("Expected the catalogue to load.");
+    expect(result.statusesKnown).toBe(true);
+    expect(result.entries.length).toBeGreaterThanOrEqual(3);
+    for (const entry of result.entries) {
+      expect(entry).toMatchObject({ status: "new", shadowingAttemptCount: 0 });
+    }
+  });
+
+  it("shows a Lesson as Shadowed after one Mark Done, and Shadowed 3×+ after three", async () => {
+    const [lessonA, lessonB] = await getSeededLessons();
+    const learner = await createTestLearner();
+    await recordShadowingAttempt(learner.client, lessonA.id);
+    for (let i = 0; i < 3; i++) {
+      await recordShadowingAttempt(learner.client, lessonB.id);
+    }
+
+    const result = await loadLessonCatalogue(learner.client);
+
+    expect(statusOf(result, lessonA.id)).toBe("shadowed");
+    expect(statusOf(result, lessonB.id)).toBe("shadowed-3-plus");
+  });
+
+  it("never shows another Learner's Shadowing Attempts", async () => {
+    const [lessonA] = await getSeededLessons();
+    const otherLearner = await createTestLearner();
+    await recordShadowingAttempt(otherLearner.client, lessonA.id);
+    const learner = await createTestLearner();
+
+    const learnerResult = await loadLessonCatalogue(learner.client);
+    const otherResult = await loadLessonCatalogue(otherLearner.client);
+
+    expect(statusOf(learnerResult, lessonA.id)).toBe("new");
+    expect(statusOf(otherResult, lessonA.id)).toBe("shadowed");
+  });
+});
+
+describe("pickRandomLessonId", () => {
+  it("picks an existing Lesson", async () => {
+    const seededIds = (await getSeededLessons()).map((lesson) => lesson.id);
+    const learner = await createTestLearner();
+
+    const id = await pickRandomLessonId(learner.client);
+
+    expect(seededIds).toContain(id);
+  });
+});
+
+function statusOf(result: LessonCatalogueResult, lessonId: string) {
+  if (!result.ok) throw new Error("Expected the catalogue to load.");
+  return result.entries.find((entry) => entry.lesson.id === lessonId)?.status;
+}
