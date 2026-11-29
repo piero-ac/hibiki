@@ -9,7 +9,7 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function ShadowingPage({ params }: PageProps) {
+export default async function LessonPage({ params }: PageProps) {
   const { id } = await params;
   const supabase = await createClient();
   const result = await loadLesson(supabase, id);

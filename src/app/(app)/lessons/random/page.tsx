@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { pickRandomLessonId } from "@/lib/lesson-catalogue/server";
 
-export default async function RandomSentencePage() {
+export default async function RandomLessonPage() {
   const supabase = await createClient();
 
   const lessonId = await pickRandomLessonId(supabase);
