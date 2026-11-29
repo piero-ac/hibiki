@@ -1,24 +1,29 @@
 # Hibiki
 
-> AI-powered Japanese shadowing application built with Next.js, Supabase, and OpenAI Whisper.
+> A Japanese shadowing app built with Next.js and Supabase.
 
 **Demo Video**:https://youtu.be/H70_k8iyBIY
 **Project Link:** https://hibiki-mu.vercel.app/
 
-Hibiki helps advanced Japanese learners improve their pronunciation through shadowing. Learners practice curated sentences at every JLPT level (with a focus on N2 and N1), record their voice, receive AI-powered transcription feedback, and track their progress over time.
+Hibiki helps advanced Japanese learners improve their pronunciation through shadowing: listening to a native speaker and speaking along with them. Learners work through curated Lessons at every JLPT level (with a focus on N2 and N1). Each Lesson walks them through seven Steps, from listening at slow speed to a final shadow at natural speed that they can record and play back against the native audio. When they're done, they Mark Done, and Hibiki tracks their practice over time.
+
+Hibiki doesn't grade pronunciation. The AI grading feature (Whisper transcription plus an Accuracy Score) is switched off so the app can focus on the shadowing itself. See [AI grading (switched off)](#ai-grading-switched-off) below.
+
+See [`GLOSSARY.md`](GLOSSARY.md) for the domain vocabulary (Lesson, Step, Shadowing Attempt, Lesson Status, and so on).
 
 ---
 
 ## Features
 
-- 🎤 Record Japanese shadowing attempts
-- 🤖 AI-powered pronunciation grading using OpenAI Whisper
-- 📚 Curated sentence library across every JLPT level, focused on N2 and N1
-- 🎲 Random sentence practice
-- 📈 Progress dashboard with practice analytics
-- 📝 Previous attempt history per sentence
-- 🔐 Secure authentication with Supabase Auth
-- 📱 Fully responsive design
+- 🎧 Seven-Step Lesson flow: a Slow Round and a Natural Round (Listen, Shadow with Transcript, Shadow without Transcript), then a Final Recording
+- 🎤 Record your final shadow in the browser and play it back together with the native audio. Recordings are never uploaded or stored ([ADR 0001](docs/adr/0001-recordings-are-never-stored.md))
+- ✅ Mark Done to log a Shadowing Attempt, as many times per Lesson as you like
+- 📚 Curated Lesson library across every JLPT level, focused on N2 and N1, with native audio at natural and slow speed
+- 🏷️ Lesson Status on every Lesson (New, Shadowed, Shadowed 3×+), with filtering by JLPT Level, Category, and Lesson Status
+- 🎲 Random Lesson practice
+- 📈 Progress page showing practice Activity: Lessons completed, Lessons practiced, days practiced, and recent Shadowing Attempts
+- 🔐 Authentication with Supabase Auth, with email confirmation
+- 📱 Mobile-first design built on shadcn/ui
 
 ---
 
@@ -39,10 +44,7 @@ Hibiki helps advanced Japanese learners improve their pronunciation through shad
 - Supabase
 - PostgreSQL
 - Row Level Security (RLS)
-
-### AI
-
-- OpenAI Whisper
+- Supabase Storage (private bucket for the native audio)
 
 ---
 
@@ -70,8 +72,10 @@ Create a `.env.local` file in the project root.
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 
-OPENAI_API_KEY=
+OPENAI_API_KEY=   # optional while AI grading is switched off
 ```
+
+`OPENAI_API_KEY` is optional while AI grading is switched off. It's only read when a Recording is graded, so you can leave it blank.
 
 ### Set up local Supabase
 
@@ -136,16 +140,19 @@ src/
 │   └── (lesson)/
 │
 ├── components/
-│   ├── app/
+│   ├── app/            # navbar and mobile tab bar
 │   ├── auth/
-│   ├── dashboard/
-│   ├── landing/
-│   ├── practice/
+│   ├── home/
+│   ├── lesson-player/  # the seven-Step Lesson flow
 │   ├── progress/
-│   ├── sentences/
-│   └── ui/
+│   ├── sentences/      # Lesson picker
+│   └── ui/             # shadcn components
 │
 ├── lib/
+│   ├── lesson-catalogue/
+│   ├── lesson-player/
+│   ├── progress/
+│   └── supabase/
 ├── types/
 └── utils/
 ```
@@ -157,10 +164,22 @@ src/
 Hibiki follows a server-first architecture using the Next.js App Router.
 
 - Server Components fetch application data
-- Server Actions handle authentication and pronunciation grading
-- Supabase manages authentication and PostgreSQL data
-- OpenAI Whisper performs speech transcription
-- PostgreSQL views power dashboard analytics
+- Server Actions handle authentication and Mark Done
+- Supabase manages authentication, PostgreSQL data, and the private native audio in Storage
+- PostgreSQL views power the Progress page's Activity
+- Learner Recordings stay in the browser and are never stored
+- The UI is shadcn/ui, re-themed only through CSS tokens ([ADR 0002](docs/adr/0002-shadcn-only-components-themed-by-tokens.md))
+
+---
+
+## AI grading (switched off)
+
+Hibiki used to grade every Recording: it sent the audio to OpenAI Whisper, compared the transcript with the Lesson's Sentence, and stored an Accuracy Score. That feature is now switched off, and the app is about shadowing practice rather than scores:
+
+- Progress comes only from Shadowing Attempts (Mark Done). Lesson Status and the Progress page never use Accuracy Scores.
+- The Final Recording Step has no "Grade my Recording" button, and Scores aren't shown anywhere.
+
+The grading code is still in the repo, dormant: the `checkPronunciation` Server Action in `src/app/(lesson)/lessons/[id]/actions.ts`, the scoring in `src/lib/scoring.ts`, and the `ai_grading_attempts` table. To bring it back, set `AI_GRADING_ENABLED` to `true` in `src/components/lesson-player/lesson-player.tsx` and set a real `OPENAI_API_KEY`. Showing Scores on the Progress page again would also need a `scores` part in `src/lib/progress`.
 
 ---
 
@@ -169,11 +188,15 @@ Hibiki follows a server-first architecture using the Next.js App Router.
 - [x] Supabase database migrations
 - [x] Local Supabase development and repeatable seed data
 - [x] Database security tests for RLS, storage, and profile creation
-- [ ] Admin panel for sentence management
-- [ ] Improved pronunciation scoring algorithm
+- [x] Seven-Step Lesson flow with Mark Done
+- [x] Progress based on Shadowing Attempts
+- [x] Mobile-first UI redo
+- [x] CI for lint, formatting, types, unused code, unit tests, and build
+- [ ] Admin panel for Lesson management
 - [ ] Progress charts and visualizations
 - [ ] User settings
-- [ ] Automated application tests and CI
+- [ ] Run the integration tests in CI
+- [ ] Decide whether AI grading comes back, and in what form
 - [ ] Docker support for the complete application
 
 ---
